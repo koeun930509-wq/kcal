@@ -99,7 +99,10 @@ h2 {
 }
 p {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
+}
+.card h2.food-info-title {
+  margin-bottom: 10px;
 }
 
 code,

@@ -150,6 +150,7 @@
   align-items: center;
   gap: 8px;
   font-size: 17px;
+  font-weight: 700;
   margin: 0;
 }
 
@@ -215,6 +216,7 @@
   background: var(--bg);
   border-radius: 12px;
   padding: 12px 14px;
+  text-align: center;
 }
 
 @media (max-width: 480px) {
@@ -231,10 +233,12 @@
 }
 
 .stat-tile__value {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 500;
   color: var(--text-h);
   margin: 0;
+  position: relative;
+  top: -4px;
 }
 
 .exercise-list {

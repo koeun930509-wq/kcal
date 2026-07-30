@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import NutritionPieChart from "./NutritionPieChart";
 
 const SOURCE_LABEL = {
@@ -5,6 +6,30 @@ const SOURCE_LABEL = {
   ai_estimated: "AI 추정",
   default: "기본값",
 };
+
+function useCountUp(target, duration = 800) {
+  const [value, setValue] = useState(0);
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    const to = Number(target) || 0;
+    const start = performance.now();
+
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setValue(to * eased);
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [target, duration]);
+
+  return Math.round(value);
+}
 
 function formatDuration(minutes) {
   const h = Math.floor(minutes / 60);
@@ -16,6 +41,10 @@ function formatDuration(minutes) {
 
 export default function ResultDashboard({ result }) {
   const { food, nutrition, exercises, warnings } = result;
+  const animatedCalorie = useCountUp(nutrition.calorieKcal);
+  const animatedProtein = useCountUp(nutrition.proteinG);
+  const animatedCarbohydrate = useCountUp(nutrition.carbohydrateG);
+  const animatedFat = useCountUp(nutrition.fatG);
 
   return (
     <div className="result-dashboard">
@@ -28,7 +57,7 @@ export default function ResultDashboard({ result }) {
       )}
 
       <section className="card">
-        <h2>🍽 음식 정보</h2>
+        <h2 className="food-info-title">🍽 음식 정보</h2>
         <p>
           <strong>이름:</strong> {food.name}
         </p>
@@ -56,19 +85,19 @@ export default function ResultDashboard({ result }) {
         <div className="stat-row">
           <div className="stat-tile">
             <p className="stat-tile__label">칼로리</p>
-            <p className="stat-tile__value">{nutrition.calorieKcal}kcal</p>
+            <p className="stat-tile__value">{animatedCalorie}kcal</p>
           </div>
           <div className="stat-tile">
             <p className="stat-tile__label">단백질</p>
-            <p className="stat-tile__value">{nutrition.proteinG}g</p>
+            <p className="stat-tile__value">{animatedProtein}g</p>
           </div>
           <div className="stat-tile">
             <p className="stat-tile__label">탄수화물</p>
-            <p className="stat-tile__value">{nutrition.carbohydrateG}g</p>
+            <p className="stat-tile__value">{animatedCarbohydrate}g</p>
           </div>
           <div className="stat-tile">
             <p className="stat-tile__label">지방</p>
-            <p className="stat-tile__value">{nutrition.fatG}g</p>
+            <p className="stat-tile__value">{animatedFat}g</p>
           </div>
         </div>
         <NutritionPieChart nutrition={nutrition} />
